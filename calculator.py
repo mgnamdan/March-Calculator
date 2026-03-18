@@ -12,48 +12,78 @@ def multiply(numOne, numTwo):
 
 
 def divide(numOne, numTwo):
-    return numOne / numTwo
+    try:
+        return numOne / numTwo
+    except ZeroDivisionError:
+        return "You can't divide by zero!"
 
 
 
 # ~~~~~ MAIN FUNCTION DEFINITION ~~~~~
 def main():
     calcOn = True
+    continued = False
+    result = 0
+
+    operations = {"+": add,
+                  "-": subtract,
+                  "*": multiply,
+                  "/": divide}
 
     while calcOn:
-        print("Would you like to perform a calculation? (no to exit) ")
+        print("Enter an equation")
+        eqIn = input(" --> ")
+        chunks = []
+        start = 0
+        stop = -1
+
+        for idx in range(len(eqIn)):
+            if eqIn[idx] in operations.keys():
+                stop = idx
+                chunk = eqIn[start:stop].replace(" ", "")
+                chunks.append(chunk)
+                chunks.append(eqIn[idx])
+                start = idx + 1
+            if idx == len(eqIn) - 1:
+                stop = len(eqIn)
+                chunk = eqIn[start:stop].replace(" ", "")
+                chunks.append(chunk)
+
+        print(chunks)
+        eqIn = chunks
+
+        if continued:
+            numOne = result
+        else:
+            numOne = float(eqIn[0])
+            
+        for idx in range(len(eqIn)):
+            if eqIn[idx] in operations.keys():
+                numTwo = float(eqIn[idx+1])
+                numOne = operations[eqIn[idx]](numOne, numTwo)
+                if numOne == "You can't divide by zero!":
+                    break
+            else:
+                continue
+
+        result = numOne
+
+        print(result)
+
+        print("Would you like to perform another calculation? (no to exit) ")
         userChoice = input(" --> ").lower()
-        if userChoice == "no":
+        
+        if userChoice == "no" or userChoice == "n":
             calcOn = False
         else:
-            print("Enter a number")
-            numOne = float(input(" --> "))
-            print("Enter an operation")
-            operation = input(" --> ")
-            print("Enter another number")
-            numTwo = float(input(" --> "))
-
-            # "" --> double quotes
-            # '' --> single quotes
-            # `` --> jS format string
-
-            # f"Your equation is {numOne} {operation} {numTwo}" --> Python version
-            # `Your equation is ${numOne} ${operation} ${numTwo}` --> JS version
-
-
-            # print(f"Your equation is {numOne} {operation} {numTwo}")
-            # print("Your operation is " + str(numOne) + " " + operation + " " + str(numTwo))
-
-            if operation == "+":
-                print(add(numOne, numTwo))
-            elif operation == "-":
-                print(subtract(numOne, numTwo))
-            elif operation == "*":
-                print(multiply(numOne, numTwo))
-            elif operation == "/":
-                print(divide(numOne, numTwo))
+            print("Would you like to continue with your last result? (y/n)")
+            contChoice = input(" --> ").lower()
+            if contChoice == "yes" or contChoice == "y":
+                continued = True
             else:
-                print("Not a valid operation!")
+                continued = False
+
+            
 
 
 
